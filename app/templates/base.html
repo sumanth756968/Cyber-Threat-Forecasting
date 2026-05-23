@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Cognitive Cybersecurity - Threat Intelligence Management{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.0.0/dist/chart.min.js"></script>
+    <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+</head>
+<body>
+    {% if session.get('user_id') %}
+    <header>
+        <div class="logo">🛡️ COGNITIVE CYBERSECURITY</div>
+        <nav>
+            <ul>
+                {% if session.get('role') == 'admin' %}
+                    <li><a href="{{ url_for('admin_dashboard') }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('admin_dataset') }}">Dataset</a></li>
+                    <li><a href="{{ url_for('admin_training') }}">Training</a></li>
+                    <li><a href="{{ url_for('admin_predictions') }}">Predictions</a></li> 
+                {% else %}
+                    <li><a href="{{ url_for('user_dashboard') }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('user_predict') }}">Predict</a></li>
+                    <li><a href="{{ url_for('user_results') }}">Results</a></li>
+                    <li><a href="{{ url_for('user_profile') }}">Profile</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        <div class="user-info">
+            <div class="user-profile">
+                <div class="profile-avatar">{{ session.get('username', 'U')[0].upper() }}</div>
+                <span>{{ session.get('full_name', 'User') }}</span>
+            </div>
+            <a href="{{ url_for('logout') }}" class="btn" style="margin: 0;">Logout</a>
+        </div>
+    </header>
+    {% endif %}
+
+    <div class="main-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <script>
+        // Add any global JavaScript here
+        function showAlert(message, type = 'info') {
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            document.querySelector('.main-container').insertBefore(alert, document.querySelector('.main-container').firstChild);
+            
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+    </script>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

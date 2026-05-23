@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Model Training - Cognitive Cybersecurity{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🎓 Model Training</h1>
+    <p>Train machine learning models for threat detection</p>
+</div>
+
+<div class="container">
+    <h2 style="color: var(--accent-blue); margin-bottom: 20px;">Select Training Parameters</h2>
+    
+    <form id="trainingForm">
+        <div class="form-row">
+            <div class="form-group">
+                <label>Model Name</label>
+                <input type="text" name="model_name" required placeholder="e.g., Cybersecurity Threat Detector v1">
+            </div>
+            
+            <div class="form-group">
+                <label>Algorithm</label>
+                <select name="algorithm" required>
+                    <option value="">Select an algorithm</option>
+                    <option value="random_forest">Random Forest</option>
+                    <option value="svm">Support Vector Machine (SVM)</option>
+                    <option value="gradient_boosting">Gradient Boosting</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label>Dataset File</label>
+                <input type="text" name="dataset_file" value="Dataset.csv" placeholder="Dataset filename">
+                <div class="form-help">Default: Dataset.csv (place in Dataset/ folder)</div>
+            </div>
+            
+            <div class="form-group">
+                <label>Target Column</label>
+                <input type="text" name="target_column" value="Label" placeholder="Column name for predictions">
+                <div class="form-help">The column to predict (default: Label)</div>
+            </div>
+        </div>
+        
+        <button type="submit" class="btn btn-success" style="margin-top: 20px;">🚀 Start Training</button>
+    </form>
+    
+    <hr style="border: 1px solid rgba(0, 212, 255, 0.2); margin: 40px 0;">
+    
+    <!-- Training Progress -->
+    <div id="trainingProgress" style="display: none;">
+        <h2 style="color: var(--accent-blue); margin-bottom: 20px;">⏳ Training In Progress</h2>
+        <div class="spinner" style="margin: 20px auto;"></div>
+        <p style="text-align: center; color: var(--text-muted);">Training model... This may take a few minutes</p>
+    </div>
+    
+    <!-- Training Results -->
+    <div id="trainingResults" style="display: none;">
+        <h2 style="color: var(--accent-green); margin-bottom: 20px;">✓ Training Completed</h2>
+        <div class="dashboard-grid">
+            <div class="card">
+                <div class="card-title">Accuracy</div>
+                <div class="card-value" id="resultAccuracy">0%</div>
+            </div>
+            <div class="card">
+                <div class="card-title">Precision</div>
+                <div class="card-value" id="resultPrecision">0%</div>
+            </div>
+            <div class="card">
+                <div class="card-title">Recall</div>
+                <div class="card-value" id="resultRecall">0%</div>
+            </div>
+            <div class="card">
+                <div class="card-title">F1 Score</div>
+                <div class="card-value" id="resultF1">0%</div>
+            </div>
+        </div>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn" style="margin-top: 20px;">Back to Dashboard</a>
+    </div>
+</div>
+
+<script>
+document.getElementById('trainingForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const formData = new FormData(e.target);
+    const data = {
+        algorithm: formData.get('algorithm'),
+        model_name: formData.get('model_name'),
+        dataset_file: formData.get('dataset_file'),
+        target_column: formData.get('target_column')
+    };
+    
+    // Show progress
+    document.getElementById('trainingForm').style.display = 'none';
+    document.getElementById('trainingProgress').style.display = 'block';
+    
+    try {
+        const response = await fetch('{{ url_for("admin_training") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: new URLSearchParams(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            // Display results
+            document.getElementById('resultAccuracy').textContent = result.metrics.accuracy.toFixed(2) + '%';
+            document.getElementById('resultPrecision').textContent = result.metrics.precision.toFixed(2) + '%';
+            document.getElementById('resultRecall').textContent = result.metrics.recall.toFixed(2) + '%';
+            document.getElementById('resultF1').textContent = result.metrics.f1_score.toFixed(2) + '%';
+            
+            document.getElementById('trainingProgress').style.display = 'none';
+            document.getElementById('trainingResults').style.display = 'block';
+        } else {
+            alert('Training failed: ' + result.message);
+            document.getElementById('trainingProgress').style.display = 'none';
+            document.getElementById('trainingForm').style.display = 'block';
+        }
+    } catch (error) {
+        alert('Error: ' + error.message);
+        document.getElementById('trainingProgress').style.display = 'none';
+        document.getElementById('trainingForm').style.display = 'block';
+    }
+});
+</script>
+
+{% endblock %}

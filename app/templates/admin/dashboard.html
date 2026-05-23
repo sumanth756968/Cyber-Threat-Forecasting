@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Cognitive Cybersecurity{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📊 Admin Dashboard</h1>
+    <p>Welcome Admin! Monitor Cyber threat forcasting the transition from traditional ML to generative AI/p>
+</div>
+
+<!-- Dashboard Stats -->
+<div class="dashboard-grid">
+    <div class="card">
+        <div class="card-icon">🤖</div>
+        <div class="card-title">Total Models</div>
+        <div class="card-value">{{ models|length }}</div>
+    </div>
+    
+    <div class="card">
+        <div class="card-icon">🔍</div>
+        <div class="card-title">Total Predictions</div>
+        <div class="card-value">{{ predictions|length }}</div>
+    </div>
+    
+    <div class="card">
+        <div class="card-icon">⚠️</div>
+        <div class="card-title">Threat Alerts</div>
+        <div class="card-value">
+            {% set critical_count = predictions | selectattr('threat_level', 'CRITICAL') | list | length %}
+            {{ critical_count }}
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-icon">📁</div>
+        <div class="card-title">Dataset Status</div>
+        <div class="card-value">{% if dataset_info %}Active{% else %}Pending{% endif %}</div>
+    </div>
+</div>
+
+<!-- Dataset Info -->
+{% if dataset_info %}
+<div class="container" style="margin-top: 40px;">
+    <h2 style="color: var(--accent-blue); margin-bottom: 20px;">📊 Current Dataset</h2>
+    <table>
+        <tr>
+            <td><strong>Filename:</strong></td>
+            <td>{{ dataset_info['filename'] }}</td>
+        </tr>
+        <tr>
+            <td><strong>Total Rows:</strong></td>
+            <td>{{ dataset_info['total_rows'] }}</td>
+        </tr>
+        <tr>
+            <td><strong>Total Columns:</strong></td>
+            <td>{{ dataset_info['total_columns'] }}</td>
+        </tr>
+    </table>
+</div>
+{% endif %}
+
+<!-- Recent Models -->
+<div class="container" style="margin-top: 40px;">
+    <h2 style="color: var(--accent-blue); margin-bottom: 20px;">🤖 Recent Models</h2>
+    {% if models %}
+    <table>
+        <thead>
+            <tr>
+                <th>Model Name</th>
+                <th>Algorithm</th>
+                <th>Accuracy</th>
+                <th>F1 Score</th>
+                <th>Created</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for model in models[:5] %}
+            <tr>
+                <td>{{ model['name'] }}</td>
+                <td><span class="badge badge-info">{{ model['algorithm'] }}</span></td>
+                <td>{{ "%.2f"|format(model['accuracy']) }}%</td>
+                <td>{{ "%.2f"|format(model['f1_score']) }}%</td>
+                <td>{{ model['created_at'] }}</td>
+                <td>
+                    <a href="{{ url_for('admin_performance', model_id=model['id']) }}" class="btn" style="padding: 6px 12px; font-size: 12px;">Details</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="color: var(--text-muted); text-align: center; padding: 20px;">No models trained yet</p>
+    {% endif %}
+</div>
+
+<!-- Quick Links -->
+<div class="dashboard-grid" style="margin-top: 40px;">
+    <a href="{{ url_for('admin_dataset') }}" class="card" style="text-decoration: none; cursor: pointer;">
+        <div class="card-icon">📂</div>
+        <div class="card-title">Manage Dataset</div>
+        <p style="color: var(--accent-blue);">Upload & View →</p>
+    </a>
+    
+    <a href="{{ url_for('admin_training') }}" class="card" style="text-decoration: none; cursor: pointer;">
+        <div class="card-icon">🎓</div>
+        <div class="card-title">Train Models</div>
+        <p style="color: var(--accent-blue);">Start Training →</p>
+    </a>
+    
+    <a href="{{ url_for('admin_predictions') }}" class="card" style="text-decoration: none; cursor: pointer;">
+        <div class="card-icon">🔮</div>
+        <div class="card-title">View Predictions</div>
+        <p style="color: var(--accent-blue);">All Results →</p>
+    </a>
+    
+     
+</div>
+
+{% endblock %}

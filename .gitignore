@@ -1,0 +1,97 @@
+# =========================
+# Python Cache Files
+# =========================
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# =========================
+# Virtual Environment
+# =========================
+venv/
+env/
+ENV/
+
+# =========================
+# Environment Variables
+# =========================
+.env
+.streamlit/secrets.toml
+
+# =========================
+# IDE / Editor Files
+# =========================
+.vscode/
+.idea/
+
+# =========================
+# Logs
+# =========================
+*.log
+
+# =========================
+# Database Files
+# =========================
+*.db
+*.sqlite3
+
+# =========================
+# ML / AI Model Files
+# =========================
+*.h5
+*.pkl
+*.joblib
+*.model
+*.pt
+*.pth
+
+# =========================
+# Dataset Files
+# =========================
+*.csv
+*.xlsx
+*.xls
+
+# =========================
+# Uploads & Generated Files
+# =========================
+uploads/
+generated/
+temp/
+
+# =========================
+# OS Files
+# =========================
+.DS_Store
+Thumbs.db
+
+# =========================
+# Jupyter Notebook Checkpoints
+# =========================
+.ipynb_checkpoints/
+
+# =========================
+# Build / Distribution
+# =========================
+build/
+dist/
+*.egg-info/
+
+# =========================
+# Flask Cache
+# =========================
+instance/
+.webassets-cache
+
+# =========================
+# Testing
+# =========================
+.coverage
+pytest_cache/
+
+# =========================
+# Miscellaneous
+# =========================
+*.tmp
+*.bak

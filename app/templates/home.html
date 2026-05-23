@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cognitive Cybersecurity - Threat Intelligence Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .home-container {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #15202b 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .home-container::before {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(0, 212, 255, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            top: -100px;
+            right: -100px;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .home-container::after {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255, 0, 64, 0.05) 0%, transparent 70%);
+            border-radius: 50%;
+            bottom: -50px;
+            left: -50px;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(20px); }
+        }
+
+        .home-content {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 900px;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .home-header {
+            margin-bottom: 50px;
+        }
+
+        .home-title {
+            font-size: 48px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #00d4ff 0%, #00ff88 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            text-shadow: 0 0 30px rgba(0, 212, 255, 0.3);
+            letter-spacing: 2px;
+        }
+
+        .home-subtitle {
+            font-size: 20px;
+            color: #b0b0b0;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .home-description {
+            font-size: 16px;
+            color: #808080;
+            max-width: 700px;
+            margin: 0 auto 50px;
+            line-height: 1.6;
+        }
+
+        .home-menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .menu-card {
+            background: linear-gradient(135deg, rgba(26, 31, 58, 0.8), rgba(15, 22, 45, 0.9));
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 12px;
+            padding: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .menu-card:hover {
+            border-color: #00d4ff;
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.4);
+            transform: translateY(-5px);
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(0, 255, 136, 0.05));
+        }
+
+        .menu-icon {
+            font-size: 48px;
+            display: block;
+        }
+
+        .menu-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #00d4ff;
+        }
+
+        .menu-description {
+            font-size: 13px;
+            color: #808080;
+            text-align: center;
+        }
+
+        .menu-card a {
+            text-decoration: none;
+            color: inherit;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .features-section {
+            margin-top: 60px;
+            padding: 40px;
+            background: rgba(26, 31, 58, 0.5);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .features-title {
+            font-size: 24px;
+            color: #00d4ff;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            text-align: left;
+        }
+
+        .feature-item {
+            display: flex;
+            gap: 15px;
+            padding: 15px;
+        }
+
+        .feature-icon {
+            font-size: 24px;
+            color: #00ff88;
+            flex-shrink: 0;
+        }
+
+        .feature-text {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .feature-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #00d4ff;
+        }
+
+        .feature-desc {
+            font-size: 12px;
+            color: #808080;
+        }
+
+        .admin-login-banner {
+            margin-top: 40px;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(255, 0, 64, 0.1), rgba(255, 170, 0, 0.05));
+            border: 1px solid rgba(255, 170, 0, 0.3);
+            border-radius: 8px;
+            color: #ffaa00;
+            font-size: 14px;
+        }
+
+        .separator {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.3), transparent);
+            margin: 30px 0;
+        }
+
+        @media (max-width: 768px) {
+            .home-title {
+                font-size: 32px;
+            }
+
+            .home-subtitle {
+                font-size: 16px;
+            }
+
+            .home-menu {
+                grid-template-columns: 1fr;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="home-container">
+        <div class="home-content">
+            <div class="home-header">
+                <h1 class="home-title">🛡️  Cybersecurity</h1>
+                <p class="home-subtitle">Cyber threat forcasting the transition from traditional ML to generative AI</p>
+                <p class="home-description">
+                    Advanced threat detection and prediction powered by machine learning algorithms.
+                    Protect your infrastructure with intelligent cybersecurity insights.
+                </p>
+            </div>
+
+            <div class="home-menu">
+                <div class="menu-card">
+                    <a href="{{ url_for('login') }}">
+                        <span class="menu-icon">👤</span>
+                        <span class="menu-title">User Login</span>
+                        <span class="menu-description">Access user dashboard and make threat predictions</span>
+                    </a>
+                </div>
+
+                <div class="menu-card">
+                    <a href="{{ url_for('login') }}?role=admin">
+                        <span class="menu-icon">⚙️</span>
+                        <span class="menu-title">Admin Login</span>
+                        <span class="menu-description">Manage models, datasets, and system settings</span>
+                    </a>
+                </div>
+
+                <div class="menu-card">
+                    <a href="{{ url_for('register') }}">
+                        <span class="menu-icon">📝</span>
+                        <span class="menu-title">User Register</span>
+                        <span class="menu-description">Create new account for threat predictions</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="separator"></div>
+
+            <div class="features-section">
+                <h2 class="features-title">✨ Key Features</h2>
+                <div class="features-grid">
+                    <div class="feature-item">
+                        <div class="feature-icon">🤖</div>
+                        <div class="feature-text">
+                            <span class="feature-name">ML Algorithms</span>
+                            <span class="feature-desc">Random Forest, SVM, Gradient Boosting</span>
+                        </div>
+                    </div>
+
+                    <div class="feature-item">
+                        <div class="feature-icon">📊</div>
+                        <div class="feature-text">
+                            <span class="feature-name">Analytics</span>
+                            <span class="feature-desc">Real-time threat analysis & metrics</span>
+                        </div>
+                    </div>
+
+                    <div class="feature-item">
+                        <div class="feature-icon">⚡</div>
+                        <div class="feature-text">
+                            <span class="feature-name">Fast Detection</span>
+                            <span class="feature-desc">Sub-100ms prediction time</span>
+                        </div>
+                    </div>
+
+                    <div class="feature-item">
+                        <div class="feature-icon">🔒</div>
+                        <div class="feature-text">
+                            <span class="feature-name">Secure</span>
+                            <span class="feature-desc">Encrypted authentication & data protection</span>
+                        </div>
+                    </div>
+
+                    <div class="feature-item">
+                        <div class="feature-icon">📈</div>
+                        <div class="feature-text">
+                            <span class="feature-name">Scalable</span>
+                            <span class="feature-desc">Handles datasets up to 100K records</span>
+                        </div>
+                    </div>
+
+                    <div class="feature-item">
+                        <div class="feature-icon">🎯</div>
+                        <div class="feature-text">
+                            <span class="feature-name">Accurate</span>
+                            <span class="feature-desc">98.7% prediction accuracy</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+ 
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}User Profile - Cognitive Cybersecurity{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>👤 User Profile</h1>
+    <p>Your account information</p>
+</div>
+
+<div class="container" style="max-width: 600px;">
+    <table>
+        <tr>
+            <td><strong>Username:</strong></td>
+            <td>{{ user['username'] }}</td>
+        </tr>
+        <tr>
+            <td><strong>Email:</strong></td>
+            <td>{{ user['email'] }}</td>
+        </tr>
+        <tr>
+            <td><strong>Full Name:</strong></td>
+            <td>{{ user['full_name'] }}</td>
+        </tr>
+        <tr>
+            <td><strong>Organization:</strong></td>
+            <td>{{ user['organization'] or 'N/A' }}</td>
+        </tr>
+        <tr>
+            <td><strong>Role:</strong></td>
+            <td><span class="badge badge-info">{{ user['role']|upper }}</span></td>
+        </tr>
+        <tr>
+            <td><strong>Member Since:</strong></td>
+            <td>{{ user['created_at'] }}</td>
+        </tr>
+    </table>
+    
+    <div style="margin-top: 30px;">
+        <a href="{{ url_for('user_dashboard') }}" class="btn">Back to Dashboard</a>
+    </div>
+</div>
+
+{% endblock %}

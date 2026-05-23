@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Training Logs - Cognitive Cybersecurity{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📝 Training Logs</h1>
+    <p>Monitor distributed training progress</p>
+</div>
+
+<div class="container">
+    <div class="form-group" style="margin-bottom: 30px;">
+        <label>Select Model</label>
+        <select id="modelSelect" onchange="loadLogs()" style="max-width: 300px;">
+            <option value="">Choose a model...</option>
+            {% for model in models %}
+            <option value="{{ model['id'] }}">{{ model['name'] }} ({{ model['algorithm'] }})</option>
+            {% endfor %}
+        </select>
+    </div>
+    
+    <!-- Logs Table -->
+    <div id="logsContainer" style="display: none;">
+        <table id="logsTable">
+            <thead>
+                <tr>
+                    <th>Epoch</th>
+                    <th>Loss</th>
+                    <th>Accuracy</th>
+                    <th>Status</th>
+                    <th>Message</th>
+                    <th>Timestamp</th>
+                </tr>
+            </thead>
+            <tbody id="logsList">
+            </tbody>
+        </table>
+    </div>
+    
+    <div id="noSelection" style="text-align: center; padding: 40px; color: var(--text-muted);">
+        <p>Select a model to view training logs</p>
+    </div>
+</div>
+
+<script>
+async function loadLogs() {
+    const modelId = document.getElementById('modelSelect').value;
+    
+    if (!modelId) {
+        document.getElementById('logsContainer').style.display = 'none';
+        document.getElementById('noSelection').style.display = 'block';
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/api/admin/logs/${modelId}`);
+        const logs = await response.json();
+        
+        const tbody = document.getElementById('logsList');
+        tbody.innerHTML = '';
+        
+        if (logs.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 20px;">No logs available</td></tr>';
+        } else {
+            logs.forEach(log => {
+                const row = tbody.insertRow();
+                const timestamp = log.created_at ? new Date(log.created_at).toLocaleString() : 'N/A';
+                row.innerHTML = `
+                    <td>${log.epoch || 'N/A'}</td>
+                    <td>${log.loss ? log.loss.toFixed(4) : 'N/A'}</td>
+                    <td>${log.accuracy ? log.accuracy.toFixed(2) : 'N/A'}%</td>
+                    <td><span class="badge badge-info">${log.status || 'N/A'}</span></td>
+                    <td>${log.message || 'N/A'}</td>
+                    <td>${timestamp}</td>
+                `;
+            });
+        }
+        
+        document.getElementById('noSelection').style.display = 'none';
+        document.getElementById('logsContainer').style.display = 'block';
+    } catch (error) {
+        console.error('Error loading logs:', error);
+        alert('Failed to load logs');
+    }
+}
+</script>
+    }
+}
+</script>
+
+{% endblock %}

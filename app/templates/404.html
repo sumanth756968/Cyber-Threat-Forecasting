@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Not Found - Cognitive Cybersecurity{% endblock %}
+
+{% block content %}
+<div class="container" style="text-align: center; padding: 60px 40px;">
+    <h1 style="color: var(--accent-red); font-size: 48px;">⚠️ 404</h1>
+    <h2 style="color: var(--accent-red); margin-bottom: 20px;">Page Not Found</h2>
+    <p style="color: var(--text-muted); margin-bottom: 30px;">The page you are looking for does not exist.</p>
+    <a href="{{ url_for('index') }}" class="btn">Go to Dashboard</a>
+</div>
+{% endblock %}

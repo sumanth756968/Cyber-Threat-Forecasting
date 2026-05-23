@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Performance Reports - Cognitive Cybersecurity{% endblock %}
+
+{% block content %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<div class="page-header">
+    <h1>📊 Model Performance</h1>
+    <p>Detailed performance metrics and training analysis</p>
+</div>
+
+<div class="container">
+    {% if model %}
+    <h2 style="color: var(--accent-blue); margin-bottom: 20px;">Model: {{ model['name'] }}</h2>
+    
+    <div class="dashboard-grid">
+        <div class="card">
+            <div class="card-title">Algorithm</div>
+            <div class="card-value" style="font-size: 20px;">{{ model['algorithm']|upper }}</div>
+        </div>
+        <div class="card">
+            <div class="card-title">Accuracy</div>
+            <div class="card-value">{{ "%.2f"|format(model['accuracy']) }}%</div>
+        </div>
+        <div class="card">
+            <div class="card-title">Precision</div>
+            <div class="card-value">{{ "%.2f"|format(model['precision']) }}%</div>
+        </div>
+        <div class="card"> 
+            <div class="card-title">F1 Score</div>
+            <div class="card-value">{{ "%.2f"|format(model['f1_score']) }}%</div>
+        </div>
+    </div>
+    
+    {% if report %}
+    <div class="dashboard-grid" style="margin-top: 30px;">
+        <div class="card">
+            <div class="card-title">True Positives</div>
+            <div class="card-value" style="color: var(--accent-green);">{{ report['true_positives'] }}</div>
+        </div>
+        <div class="card">
+            <div class="card-title">True Negatives</div>
+            <div class="card-value" style="color: var(--accent-blue);">{{ report['true_negatives'] }}</div>
+        </div>
+        <div class="card">
+            <div class="card-title">False Positives</div>
+            <div class="card-value" style="color: var(--accent-yellow);">{{ report['false_positives'] }}</div>
+        </div>
+        <div class="card">
+            <div class="card-title">False Negatives</div>
+            <div class="card-value" style="color: var(--accent-red);">{{ report['false_negatives'] }}</div>
+        </div>
+    </div>
+    
+<!-- CONFUSION MATRIX CHART -->
+<div style="background: rgba(26, 31, 58, 0.5); border: 2px solid rgba(0, 212, 255, 0.15); border-radius: 10px; padding: 30px; margin-top: 30px;">
+    <h3 style="color: var(--accent-blue); margin-bottom: 20px;">Confusion Matrix</h3>
+    <div class="chart-container"> 
+        <canvas id="confusionChart"></canvas>
+    </div>
+</div>
+
+
+<!-- PERFORMANCE METRICS CHART -->
+<div style="background: rgba(26, 31, 58, 0.5); border: 2px solid rgba(0, 212, 255, 0.15); border-radius: 10px; padding: 30px; margin-top: 30px;">
+    <h3 style="color: var(--accent-blue); margin-bottom: 20px;">Performance Metrics</h3>
+    <div class="chart-container"> 
+        <canvas id="performanceChart"></canvas>
+    </div>
+</div>
+
+{% else %}
+<p style="color: red; margin-top: 20px;">No performance report available.</p>
+{% endif %}
+    
+    {% else %}
+    <p style="color: var(--text-muted); text-align: center;">Model not found</p>
+    {% endif %}
+</div>
+ 
+
+
+
+
+
+<!-- CHART LOGIC -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script> 
+<!-- ChartJS Online -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+{% if report %}
+
+// Base chart colors
+const chartColors = {
+    green: '#00ff80',
+    blue: '#00d4ff',
+    red: '#ff4d4d',
+    yellow: '#ffcc00'
+};
+
+// BAR CHART (Confusion Matrix)
+function createConfusionMatrixCharts(tp, tn, fp, fn) {
+    new Chart(document.getElementById('confusionChart'), {
+        type: 'bar',
+        data: {
+            labels: ['TP', 'TN', 'FP', 'FN'],
+            datasets: [{
+                label: 'Count',
+                data: [tp, tn, fp, fn],
+                backgroundColor: [
+                    chartColors.green,
+                    chartColors.blue,
+                    chartColors.red,
+                    chartColors.yellow
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+}
+
+// RADAR CHART (Performance Metrics)
+function createPerformanceCharts(accuracy, precision, recall, f1_score, auc) {
+    new Chart(document.getElementById('performanceChart'), {
+        type: 'radar',
+        data: {
+            labels: ['Accuracy', 'Precision', 'Recall', 'F1-Score', 'AUC'],
+            datasets: [{
+                label: 'Value',
+                data: [accuracy, precision, recall, f1_score, auc],
+                fill: true,
+                borderColor: chartColors.blue,
+                backgroundColor: 'rgba(0, 212, 255, 0.2)'
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                r: { min: 0, max: 1 }
+            }
+        }
+    });
+}
+
+// CALL CHARTS
+createConfusionMatrixCharts(
+    {{ report['true_positives'] }},
+    {{ report['true_negatives'] }},
+    {{ report['false_positives'] }},
+    {{ report['false_negatives'] }}
+);
+
+createPerformanceCharts(
+    {{ model['accuracy'] }},
+    {{ model['precision'] }},
+    {{ model['recall'] }},
+    {{ model['f1_score'] }},
+    {{ report['auc_score'] }}
+);
+
+{% endif %}
+</script>
+{% endblock %}

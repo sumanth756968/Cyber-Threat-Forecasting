@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Dataset Management - Cognitive Cybersecurity{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📁 Dataset Management</h1>
+    <p>Upload and manage cybersecurity datasets</p>
+</div>
+
+<div class="container">
+    {% if message %}
+    <div class="alert alert-{% if 'successfully' in message %}success{% else %}danger{% endif %}">
+        {{ message }}
+    </div>
+    {% endif %}
+    
+    <h2 style="color: var(--accent-blue); margin-bottom: 20px;">Upload CSV Dataset</h2>
+    
+    <form method="POST" enctype="multipart/form-data" style="margin-bottom: 40px;">
+        <div class="form-group">
+            <label>Select CSV File</label>
+            <input type="file" name="file" accept=".csv" required>
+            <div class="form-help">Upload a CSV file for threat detection analysis</div>
+        </div>
+        
+        <button type="submit" class="btn">Upload Dataset</button>
+    </form>
+    
+    <hr style="border: 1px solid rgba(0, 212, 255, 0.2); margin: 40px 0;">
+    
+    <h2 style="color: var(--accent-blue); margin-bottom: 20px;">Current Dataset</h2>
+    
+    {% if dataset_info %}
+    <table>
+        <tr>
+            <td><strong>📄 Filename:</strong></td>
+            <td>{{ dataset_info['filename'] }}</td>
+        </tr>
+        <tr>
+            <td><strong>📊 Total Rows:</strong></td>
+            <td>{{ dataset_info['total_rows'] }}</td>
+        </tr>
+        <tr>
+            <td><strong>📋 Total Columns:</strong></td>
+            <td>{{ dataset_info['total_columns'] }}</td>
+        </tr>
+        <tr>
+            <td><strong>🗂️ Columns:</strong></td>
+            <td>
+                {% set columns = dataset_info['columns_info'].split(',') %}
+                {% for col in columns[:5] %}
+                    <span class="badge badge-info">{{ col }}</span>
+                {% endfor %}
+                {% if columns|length > 5 %}
+                    <span class="badge badge-info">+{{ columns|length - 5 }} more</span>
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td><strong>📅 Uploaded:</strong></td>
+            <td>{{ dataset_info['upload_date'] }}</td>
+        </tr>
+    </table>
+    {% else %}
+    <div style="background: rgba(0, 212, 255, 0.05); border: 2px dashed var(--accent-blue); border-radius: 8px; padding: 40px; text-align: center;">
+        <p style="color: var(--text-muted);">No dataset uploaded yet</p>
+        <p style="color: var(--text-muted); font-size: 12px;">Upload a CSV file to begin</p>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

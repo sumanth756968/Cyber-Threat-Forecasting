@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}User Dashboard - Cognitive Cybersecurity{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🏠 Dashboard</h1>
+    <p>Welcome {{ session.get('full_name') }}! Monitor threat detection results</p>
+</div>
+
+<!-- Dashboard Stats -->
+<div class="dashboard-grid">
+    <div class="card">
+        <div class="card-icon">🔍</div>
+        <div class="card-title">Total Predictions</div>
+        <div class="card-value">{{ predictions|length }}</div>
+    </div>
+    
+    <div class="card">
+        <div class="card-icon">⚠️</div>
+        <div class="card-title">Threats Detected</div>
+        <div class="card-value">
+            {% set threat_count = predictions | rejectattr('threat_level', 'equalto', 'SAFE') | list | length %}
+            {{ threat_count }}
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-icon">✅</div>
+        <div class="card-title">Safe Connections</div>
+        <div class="card-value">
+            {% set safe_count = predictions | selectattr('threat_level', 'SAFE') | list | length %}
+            {{ safe_count }}
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-icon">🤖</div>
+        <div class="card-title">Available Models</div>
+        <div class="card-value">{{ models|length }}</div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="dashboard-grid" style="margin-top: 40px;">
+    <a href="{{ url_for('user_predict') }}" class="card" style="text-decoration: none; cursor: pointer;">
+        <div class="card-icon">🔮</div>
+        <div class="card-title">Test Data</div>
+        <p style="color: var(--accent-blue);">Make Predictions →</p>
+    </a>
+    
+    <a href="{{ url_for('user_results') }}" class="card" style="text-decoration: none; cursor: pointer;">
+        <div class="card-icon">📊</div>
+        <div class="card-title">View Results</div>
+        <p style="color: var(--accent-blue);">All Results →</p>
+    </a>
+    
+    <a href="{{ url_for('user_profile') }}" class="card" style="text-decoration: none; cursor: pointer;">
+        <div class="card-icon">👤</div>
+        <div class="card-title">Profile</div>
+        <p style="color: var(--accent-blue);">Edit Profile →</p>
+    </a>
+</div>
+
+<!-- Recent Predictions -->
+<div class="container" style="margin-top: 40px;">
+    <h2 style="color: var(--accent-blue); margin-bottom: 20px;">📊 Recent Predictions</h2>
+    {% if predictions %}
+    <table>
+        <thead>
+            <tr>
+                <th>Prediction ID</th>
+                <th>Threat Level</th>
+                <th>Confidence</th>
+                <th>Date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for pred in predictions[:5] %}
+            <tr>
+                <td>#{{ pred['id'] }}</td>
+                <td>{{ getThreatBadge(pred['threat_level']) }}</td>
+                <td>{{ "%.2f"|format(pred['confidence']) }}%</td>
+                <td>{{ pred['created_at'] }}</td>
+                <td>
+                    {% if pred['threat_level'] == 'SAFE' %}
+                    <span class="badge badge-success">SAFE</span>
+                    {% else %}
+                    <span class="badge badge-danger">ALERT</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="color: var(--text-muted); text-align: center; padding: 20px;">No predictions yet. <a href="{{ url_for('user_predict') }}">Make your first prediction</a></p>
+    {% endif %}
+</div>
+
+{% endblock %}

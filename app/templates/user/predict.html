@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}Make Predictions - Cognitive Cybersecurity{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🔮 Threat Detection</h1>
+    <p>Upload data and run predictions using trained models</p>
+</div>
+
+<div class="container">
+    {% if models %}
+    <h2 style="color: var(--accent-blue); margin-bottom: 20px;">Select Model & Enter Data</h2>
+    
+    <form id="predictionForm">
+        <div class="form-group">
+            <label>Select Trained Model</label>
+            <select id="modelSelect" name="model_id" required onchange="updateFeatures()">
+                <option value="">Choose a model...</option>
+                {% for model in models %}
+                <option value="{{ model['id'] }}" data-accuracy="{{ model['accuracy'] }}">
+                    {{ model['name'] }} ({{ model['algorithm']|upper }}) - {{ "%.1f"|format(model['accuracy']) }}% Accuracy
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <!-- Dynamic Input Fields -->
+        <div id="featureInputs" style="display: none;">
+            <hr style="border: 1px solid rgba(0, 212, 255, 0.2); margin: 30px 0;">
+            <h3 style="color: var(--accent-blue); margin-bottom: 20px;">Enter Feature Values</h3>
+            
+            <div id="inputFields" class="form-row full"></div>
+            
+            <button type="submit" class="btn btn-success" style="margin-top: 20px; width: 100%;">
+                🚀 Run Prediction
+            </button>
+        </div>
+    </form>
+    
+    <!-- Prediction Result -->
+    <div id="resultContainer" style="display: none; margin-top: 40px;">
+        <h2 style="color: var(--accent-blue); margin-bottom: 20px;">
+            📊 Prediction Result
+        </h2>
+        
+        <div class="dashboard-grid">
+            <div class="card">
+                <div class="card-title">Threat Level</div>
+                <div id="threatLevel" class="card-value"
+                     style="text-transform: uppercase;"></div>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">Confidence Score</div>
+                <div id="confidence" class="card-value"></div>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">Prediction ID</div>
+                <div id="predictionId" class="card-value"
+                     style="font-size: 20px;"></div>
+            </div>
+        </div>
+        
+        <!-- Threat Indicator -->
+        <div id="threatIndicator"
+             style="background: rgba(26,31,58,0.5);
+                    border:2px solid;
+                    border-radius:10px;
+                    padding:30px;
+                    margin-top:30px;
+                    text-align:center;">
+                    
+            <p id="threatMessage"
+               style="font-size:18px;
+                      font-weight:bold;
+                      margin-bottom:20px;"></p>
+                      
+            <div class="chart-container">
+                <canvas id="threatChart"></canvas>
+            </div>
+        </div>
+
+        <!-- 🔮 STEP-7 — FUTURE FORECAST UI (ADDED) -->
+        <div style="margin-top:30px;">
+            <h2 style="color:var(--accent-blue); margin-bottom:15px;">
+                🔮 Future Attack Forecast
+            </h2>
+
+            <div id="futureForecastBox"
+                 style="
+                    background:#0a0e27;
+                    border:2px solid #00ff88;
+                    padding:20px;
+                    border-radius:10px;
+                    color:#00ff88;
+                    white-space:pre-wrap;
+                    font-family:monospace;
+                 ">
+            </div>
+        </div>
+        
+        <a href="{{ url_for('user_results') }}"
+           class="btn"
+           style="margin-top:30px;">
+           View All Results
+        </a>
+    </div>
+    
+    {% else %}
+    <div style="background: rgba(0,212,255,0.05);
+                border:2px dashed var(--accent-blue);
+                border-radius:8px;
+                padding:40px;
+                text-align:center;">
+                
+        <p style="color:var(--text-muted); font-size:18px;">
+            No models available yet
+        </p>
+        <p style="color:var(--text-muted);">
+            Please wait for admin to train models
+        </p>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+// Initialize chart colors
+const localChartColors = {
+    blue: '#00d4ff',
+    red: '#ff0040',
+    green: '#00ff88',
+    yellow: '#ffaa00',
+    purple: '#9900ff',
+    orange: '#ff6600'
+};
+
+let currentChart = null;
+
+async function updateFeatures() {
+    const modelId = document.getElementById('modelSelect').value;
+    
+    if (!modelId) {
+        document.getElementById('featureInputs').style.display = 'none';
+        return;
+    }
+    
+    const response = await fetch(`/api/model/features/${modelId}`);
+    const data = await response.json();
+    
+    const inputFields = document.getElementById('inputFields');
+    inputFields.innerHTML = '';
+    
+    data.features.forEach((feature) => {
+        inputFields.innerHTML += `
+            <div class="form-group">
+                <label>${feature}</label>
+                <input type="number" name="${feature}" step="any" required>
+            </div>`;
+    });
+    
+    document.getElementById('featureInputs').style.display = 'block';
+}
+
+document.getElementById('predictionForm')
+.addEventListener('submit', async (e) => {
+
+    e.preventDefault();
+    
+    const formData = new FormData(e.target);
+    
+    const response = await fetch('{{ url_for("user_predict") }}', {
+        method: 'POST',
+        body: formData
+    });
+    
+    const result = await response.json();
+    
+    if (result.success) {
+        
+        document.getElementById('predictionId')
+            .textContent = `#${result.prediction_id}`;
+
+        document.getElementById('confidence')
+            .textContent = result.confidence.toFixed(2) + '%';
+        
+        document.getElementById('threatLevel')
+            .textContent = result.threat_level;
+
+        // 🔮 STEP-8 — DISPLAY FORECAST 
+        document.getElementById('futureForecastBox').textContent =
+            result.future_forecast || "No forecast generated.";
+            const messages = {
+        'SAFE': '✅ SAFE — No Threats Detected',
+        'CRITICAL': '🚨 Critical Threat Detected'
+    };
+
+    document.getElementById('threatMessage').textContent =
+        messages[result.threat_level];
+
+        // Hide form, show result
+        document.getElementById('predictionForm').style.display = 'none';
+        document.getElementById('resultContainer').style.display = 'block';
+    }
+});
+</script>
+
+{% endblock %}

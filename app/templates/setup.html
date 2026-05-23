@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Initial Setup - Cognitive Cybersecurity</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        
+        .setup-container {
+            width: 100%;
+            max-width: 500px;
+            padding: 40px;
+        }
+        
+        .setup-form {
+            background: linear-gradient(135deg, rgba(26, 31, 58, 0.8), rgba(15, 22, 45, 0.9));
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 0 40px rgba(0, 212, 255, 0.2);
+        }
+        
+        .setup-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .setup-header h1 {
+            font-size: 28px;
+            color: var(--accent-blue);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .setup-header p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+        
+        .setup-info {
+            background: rgba(0, 212, 255, 0.1);
+            border-left: 4px solid var(--accent-blue);
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 30px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="setup-container">
+        <div class="setup-form">
+            <div class="setup-header">
+                <h1>🛡️ Initial Setup</h1>
+                <p>Create your first admin account</p>
+            </div>
+            
+            <div class="setup-info">
+                <strong>Welcome!</strong> This is your first time running Cognitive Cybersecurity. 
+                Please create an admin account to get started.
+            </div>
+            
+            {% if error %}
+                <div class="alert alert-danger">{{ error }}</div>
+            {% endif %}
+            
+            <form method="POST">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" name="username" value="admin" required placeholder="Admin username">
+                </div>
+                
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" name="email" value="admin@cybersecurity.com" required placeholder="Admin email">
+                </div>
+                
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="password" value="admin123" required placeholder="Admin password (min 6 characters)">
+                    <div class="form-help">Default: admin123 (change after first login)</div>
+                </div>
+                
+                <button type="submit" class="btn btn-success" style="width: 100%; margin-top: 20px;">✓ Create Admin Account</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

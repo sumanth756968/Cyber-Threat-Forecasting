@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block title %}Prediction Results - Cognitive Cybersecurity{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📊 Prediction Results</h1>
+    <p>View all your threat detection results</p>
+</div>
+
+<div class="container">
+    {% if predictions %}
+    
+    <!-- Statistics -->
+    <div class="dashboard-grid" style="margin-bottom: 40px;">
+        <div class="card">
+            <div class="card-title">Total Predictions</div>
+            <div class="card-value">{{ predictions|length }}</div>
+        </div>
+        
+        <div class="card">
+            <div class="card-title">Threats Detected</div>
+            <div class="card-value" style="color: var(--accent-red);">
+                {% set threat_count = predictions | rejectattr('threat_level', 'equalto', 'SAFE') | list | length %}
+                {{ threat_count }}
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-title">Safe Predictions</div>
+            <div class="card-value" style="color: var(--accent-green);">
+                {% set safe_count = predictions | selectattr('threat_level', 'SAFE') | list | length %}
+                {{ safe_count }}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Threat Distribution Chart -->
+    <div style="background: rgba(26, 31, 58, 0.5); border: 2px solid rgba(0, 212, 255, 0.15); border-radius: 10px; padding: 30px; margin-bottom: 40px;">
+        <h3 style="color: var(--accent-blue); margin-bottom: 20px;">Threat Level Distribution</h3>
+        <div class="chart-container chart-container-wide">
+            <canvas id="distributionChart"></canvas>
+        </div>
+    </div>
+    
+    <!-- Results Table -->
+    <h2 style="color: var(--accent-blue); margin-bottom: 20px;">Detailed Results</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Threat Level</th>
+                <th>Confidence</th>
+                <th>Prediction</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for pred in predictions %}
+            <tr class="{{ getThreatClass(pred['threat_level']) }}">
+                <td>#{{ pred['id'] }}</td>
+                <td>{{ getThreatBadge(pred['threat_level']) }}</td>
+                <td>
+                    <div style="width: 100%; background: rgba(0, 212, 255, 0.2); border-radius: 4px; padding: 4px; text-align: center;">
+                        {{ "%.1f"|format(pred['confidence']) }}%
+                    </div>
+                </td>
+                <td>{{ 'Threat' if pred['prediction'] == 1 else 'Normal' }}</td>
+                <td>{{ pred['created_at'] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    {% else %}
+    <div style="background: rgba(0, 212, 255, 0.05); border: 2px dashed var(--accent-blue); border-radius: 8px; padding: 40px; text-align: center;">
+        <p style="color: var(--text-muted); font-size: 18px;">No predictions yet</p>
+        <p style="color: var(--text-muted); margin-bottom: 20px;">Make your first prediction to see results</p>
+        <a href="{{ url_for('user_predict') }}" class="btn">Make Prediction</a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+{% if predictions %}
+// Prepare data for chart
+const threatLevels = [
+    {% for pred in predictions %}
+    '{{ pred["threat_level"] }}',
+    {% endfor %}
+];
+
+// Count threat levels
+const threatCounts = {
+    'CRITICAL': 0,
+    'HIGH': 0,
+    'MEDIUM': 0,
+    'LOW': 0,
+    'SAFE': 0
+};
+
+threatLevels.forEach(level => {
+    if (threatCounts[level] !== undefined) {
+        threatCounts[level]++;
+    }
+});
+
+// Create distribution chart with inline code
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('distributionChart');
+    if (ctx && typeof Chart !== 'undefined') {
+        const chartColors = {
+            red: '#ff0040',
+            yellow: '#ffaa00',
+            orange: '#ff6600',
+            blue: '#0099cc',
+            green: '#00ff88'
+        };
+        
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'SAFE'],
+                datasets: [{
+                    label: 'Number of Predictions',
+                    data: [
+                        threatCounts['CRITICAL'],
+                        threatCounts['HIGH'],
+                        threatCounts['MEDIUM'],
+                        threatCounts['LOW'],
+                        threatCounts['SAFE']
+                    ],
+                    backgroundColor: [
+                        chartColors.red,
+                        chartColors.yellow,
+                        chartColors.orange,
+                        chartColors.blue,
+                        chartColors.green
+                    ],
+                    borderColor: '#0a0e27',
+                    borderWidth: 2,
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                indexAxis: 'x',
+                plugins: {
+                    legend: {
+                        display: true,
+                        labels: {
+                            color: '#e0e0e0',
+                            font: { size: 12, weight: 'bold' }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        titleColor: '#00d4ff',
+                        bodyColor: '#e0e0e0',
+                        borderColor: '#00d4ff',
+                        borderWidth: 1
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: '#999999'
+                        },
+                        grid: {
+                            color: 'rgba(0, 212, 255, 0.1)'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            color: '#999999'
+                        },
+                        grid: {
+                            color: 'rgba(0, 212, 255, 0.1)'
+                        }
+                    }
+                }
+            }
+        });
+    }
+});
+
+{% endif %}
+
+function getThreatClass(threatLevel) {
+    const classes = {
+        'CRITICAL': 'threat-critical',
+        'HIGH': 'threat-high',
+        'MEDIUM': 'threat-medium',
+        'LOW': 'threat-low',
+        'SAFE': 'threat-safe'
+    };
+    return classes[threatLevel] || 'threat-low';
+}
+</script>
+
+{% endblock %}
